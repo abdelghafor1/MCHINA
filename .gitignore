@@ -2,10 +2,20 @@
 
 # dependencies
 node_modules/
+expo-server*.log
+.env
+.env.local
+
+# local tools / IDE
+.idea/
+.claude/
+*.log
 
 # Expo
 .expo/
+.gradle-user-home/
 dist/
+dist-android-test/
 web-build/
 expo-env.d.ts
 
@@ -25,6 +35,18 @@ expo-env.d.ts
 npm-debug.*
 yarn-debug.*
 yarn-error.*
+*.apk
+*.aab
+*.idsig
+*.zip
+*.docx
+emulator-current.png
+play-store-assets/
+rapport_assets/
+rapport_rendered*/
+rapport_final_rendered/
+Rapport_de_stage_*.docx
+tools/
 
 # macOS
 .DS_Store
@@ -38,4 +60,3 @@ yarn-error.*
 
 # generated native folders
 /ios
-/android

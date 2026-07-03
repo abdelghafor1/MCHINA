@@ -1,6 +1,23 @@
 {
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
-    "strict": true
-  }
+    "forceConsistentCasingInFileNames": true,
+    "module": "ESNext",
+    "strict": true,
+    "jsxImportSource": "nativewind",
+    "baseUrl": ".",
+    "ignoreDeprecations": "6.0",
+    "paths": {
+      "@/*": [
+        "src/*"
+      ]
+    }
+  },
+  "exclude": [
+    "dist",
+    ".expo",
+    "android",
+    "ios",
+    "node_modules"
+  ]
 }

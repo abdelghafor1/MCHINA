@@ -1,0 +1,79 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function isBookingParticipant(data) {
+      return signedIn() && (
+        request.auth.uid == data.driverId ||
+        request.auth.uid == data.passengerId
+      );
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn();
+      allow create, update: if isSelf(userId) && request.resource.data.id == request.auth.uid;
+    }
+
+    match /rides/{rideId} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.driverId == request.auth.uid;
+      allow update: if signedIn() && (
+        resource.data.driverId == request.auth.uid ||
+        request.resource.data.diff(resource.data).changedKeys().hasOnly([
+          "availableSeats",
+          "bookingCount",
+          "updatedAt"
+        ])
+      );
+    }
+
+    match /passengerRequests/{requestId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.passengerId == request.auth.uid;
+      allow update: if signedIn() && resource.data.passengerId == request.auth.uid;
+    }
+
+    match /bookings/{bookingId} {
+      allow read: if isBookingParticipant(resource.data);
+      allow create: if signedIn() && request.resource.data.passengerId == request.auth.uid;
+      allow update: if isBookingParticipant(resource.data);
+    }
+
+    match /chats/{chatId} {
+      allow read, update: if signedIn() && request.auth.uid in resource.data.participantIds;
+      allow create: if signedIn() && request.auth.uid in request.resource.data.participantIds;
+
+      match /messages/{messageId} {
+        allow read: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participantIds;
+        allow create: if signedIn() && request.resource.data.senderId == request.auth.uid;
+      }
+    }
+
+    match /notifications/{notificationId} {
+      allow read, update: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if signedIn();
+    }
+
+    match /ratings/{ratingId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.resource.data.reviewerId == request.auth.uid;
+    }
+
+    match /reports/{reportId} {
+      allow read: if signedIn() && resource.data.reporterId == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.reporterId == request.auth.uid;
+    }
+
+    match /connection_tests/{document=**} {
+      allow read: if signedIn();
+    }
+  }
+}
